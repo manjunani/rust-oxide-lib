@@ -1,0 +1,48 @@
+[workspace]
+resolver = "2"
+members = [
+    "examples/hello-agent",
+    "examples/news-agent",
+    "examples/mcp-launcher",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["Rust Oxide Lib Contributors"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/manjunani/rust-oxide-lib"
+
+# Path deps to a sibling checkout of the main Rust Oxide repo.
+# Expects directory layout:
+#   <parent>/
+#   ├── rust-oxide/           ← the main crates live here
+#   └── rust-oxide-lib/       ← this repo
+#
+# Once the upstream crates are published to crates.io, switch each entry
+# from `path = "..."` to `version = "0.1"`.
+[workspace.dependencies]
+oxide-k                = { path = "../rust_oxide/crates/oxide-k" }
+oxide-compress         = { path = "../rust_oxide/crates/oxide-compress" }
+oxide-gen              = { path = "../rust_oxide/crates/oxide-gen" }
+oxide-browser-sh       = { path = "../rust_oxide/crates/oxide-browser-sh" }
+oxide-mirror           = { path = "../rust_oxide/crates/oxide-mirror" }
+oxide-llm-orchestrator = { path = "../rust_oxide/crates/oxide-llm-orchestrator" }
+oxide-mcp-server       = { path = "../rust_oxide/crates/oxide-mcp-server" }
+oxide-graph            = { path = "../rust_oxide/crates/oxide-graph" }
+oxide-mesh             = { path = "../rust_oxide/crates/oxide-mesh" }
+
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+async-trait = "0.1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+chrono = { version = "0.4", features = ["serde"] }
+
+[profile.release]
+lto = "thin"
+opt-level = 3
+strip = true

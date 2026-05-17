@@ -1,0 +1,24 @@
+[package]
+name = "mcp-launcher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+description = "Production-shaped MCP server launcher. Boots an oxide-k kernel, wires the news-agent capabilities onto the bus, registers them as MCP tools, and serves JSON-RPC over stdio. Point Claude Code at this binary to call Rust Oxide modules as tools."
+
+[[bin]]
+name = "mcp-launcher"
+path = "src/main.rs"
+
+[dependencies]
+oxide-k = { workspace = true }
+oxide-browser-sh = { workspace = true }
+oxide-mirror = { workspace = true }
+oxide-mcp-server = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+async-trait = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

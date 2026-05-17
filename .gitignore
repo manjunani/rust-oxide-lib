@@ -1,0 +1,16 @@
+/target/
+**/target/
+*.rs.bk
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+.env
+.env.*
+!.env.example
+*.log
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3

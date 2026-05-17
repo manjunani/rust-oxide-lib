@@ -1,0 +1,19 @@
+[package]
+name = "hello-agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+description = "Smallest possible Rust Oxide agent — boots the kernel, registers a custom module, sends a Ping, captures the Pong. ~70 lines."
+
+[[bin]]
+name = "hello-agent"
+path = "src/main.rs"
+
+[dependencies]
+oxide-k = { workspace = true }
+tokio = { workspace = true }
+async-trait = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

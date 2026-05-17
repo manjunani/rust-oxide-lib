@@ -1,0 +1,27 @@
+[package]
+name = "news-agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+description = "End-to-end Rust Oxide agent: scrape a list of pages, store them in the local mirror, summarise each with an LLM, log every decision to XAI, print a final report. Zero network deps — uses mock backends."
+
+[[bin]]
+name = "news-agent"
+path = "src/main.rs"
+
+[dependencies]
+oxide-k = { workspace = true }
+oxide-compress = { workspace = true }
+oxide-browser-sh = { workspace = true }
+oxide-mirror = { workspace = true }
+oxide-llm-orchestrator = { workspace = true }
+oxide-graph = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+async-trait = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+chrono = { workspace = true }
