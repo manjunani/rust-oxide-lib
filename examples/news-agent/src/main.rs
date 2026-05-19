@@ -123,6 +123,7 @@ async fn main() -> anyhow::Result<()> {
         .iter()
         .map(|a| ChatResponse {
             content: a.canned_summary.to_string(),
+            tool_calls: Vec::new(),
             model: "mock-summariser".into(),
             usage: None,
         })
