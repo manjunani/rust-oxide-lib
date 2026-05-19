@@ -53,7 +53,12 @@ impl Module for GreeterModule {
                 if let Message::Command(Command::Ping) = env.message {
                     info!("greeter heard a Ping from {} — replying", env.source);
                     let _ = bus_emit
-                        .emit_event("greeter", Event::Pong { from: "greeter".into() })
+                        .emit_event(
+                            "greeter",
+                            Event::Pong {
+                                from: "greeter".into(),
+                            },
+                        )
                         .await;
                 }
             }
@@ -86,7 +91,10 @@ async fn main() -> anyhow::Result<()> {
     let mut watcher = kernel.bus().subscribe().await;
 
     info!("registering greeter module…");
-    kernel.modules().register_native(GreeterModule::new()).await?;
+    kernel
+        .modules()
+        .register_native(GreeterModule::new())
+        .await?;
     kernel.modules().init("greeter").await?;
     kernel.modules().start("greeter").await?;
 
@@ -95,8 +103,11 @@ async fn main() -> anyhow::Result<()> {
 
     // Drain a handful of envelopes so we can see the round trip.
     for _ in 0..5 {
-        match tokio::time::timeout(std::time::Duration::from_millis(400), watcher.receiver.recv())
-            .await
+        match tokio::time::timeout(
+            std::time::Duration::from_millis(400),
+            watcher.receiver.recv(),
+        )
+        .await
         {
             Ok(Some(env)) => match env.message {
                 Message::Event(Event::ModuleStarted { module_id }) => {

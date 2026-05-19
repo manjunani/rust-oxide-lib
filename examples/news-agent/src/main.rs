@@ -13,10 +13,8 @@
 //!    a. Navigates to it.
 //!    b. Extracts clean Markdown via `oxide-browser-sh::extract_markdown`.
 //!    c. Pipes the Markdown through `oxide-compress` to chunk and prune.
-//!    d. Persists the article in the local mirror with full provenance
-//!       (`source`, `confidence`, `last_synced_at`, `version`).
-//!    e. Asks a `MockLlmClient` (swap for `OpenAiClient` in prod) to
-//!       summarise it.
+//!    d. Persists in the local mirror with full provenance (`source`, `confidence`, `last_synced_at`, `version`).
+//!    e. Asks a `MockLlmClient` (swap for `OpenAiClient` in prod) to summarise it.
 //!    f. Logs a `Decision` to the XAI ledger explaining what it did and why.
 //! 4. Ingests the mirrored rows into an in-memory `oxide-graph` knowledge
 //!    graph so cross-article relationships can be queried later.
@@ -163,14 +161,11 @@ async fn main() -> anyhow::Result<()> {
             "chunks": chunks,
             "topic": article.topic,
         });
-        let delta = Delta::upsert(
-            "articles",
-            article.url,
-            payload.clone(),
-            "news-agent",
-        )
-        .with_confidence(0.92);
-        let outcome = store.apply_delta(&delta, &oxide_mirror::LastWriteWins).await?;
+        let delta = Delta::upsert("articles", article.url, payload.clone(), "news-agent")
+            .with_confidence(0.92);
+        let outcome = store
+            .apply_delta(&delta, &oxide_mirror::LastWriteWins)
+            .await?;
         info!(version = ?outcome.version, "mirrored");
 
         // Ingest into the knowledge graph.
@@ -200,18 +195,22 @@ async fn main() -> anyhow::Result<()> {
 
         // XAI: log what happened and why.
         xai.log(
-            &Decision::new("news-agent", "summarise-article", "scraped + mirrored + summarised")
-                .with_inputs(json!({
-                    "url": article.url,
-                    "extracted_chars": condensed.chars().count(),
-                    "chunks": chunks.len(),
-                }))
-                .with_output(json!({
-                    "summary": summary,
-                    "mirror_version": outcome.version,
-                    "model": resp.model,
-                }))
-                .with_confidence(0.9),
+            &Decision::new(
+                "news-agent",
+                "summarise-article",
+                "scraped + mirrored + summarised",
+            )
+            .with_inputs(json!({
+                "url": article.url,
+                "extracted_chars": condensed.chars().count(),
+                "chunks": chunks.len(),
+            }))
+            .with_output(json!({
+                "summary": summary,
+                "mirror_version": outcome.version,
+                "model": resp.model,
+            }))
+            .with_confidence(0.9),
         )
         .await?;
     }
@@ -219,7 +218,10 @@ async fn main() -> anyhow::Result<()> {
     // ---- 6. Final report ------------------------------------------------
     println!();
     println!("===================================================================");
-    println!("              NEWS AGENT REPORT — {}", chrono::Utc::now().format("%Y-%m-%d %H:%M UTC"));
+    println!(
+        "              NEWS AGENT REPORT — {}",
+        chrono::Utc::now().format("%Y-%m-%d %H:%M UTC")
+    );
     println!("===================================================================\n");
 
     println!("ARTICLES PROCESSED ({}):", summaries.len());

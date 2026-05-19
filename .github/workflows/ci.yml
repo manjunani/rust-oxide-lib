@@ -76,13 +76,24 @@ jobs:
     name: cargo fmt --check
     runs-on: ubuntu-latest
     steps:
+      # `cargo fmt --all` runs `cargo metadata` under the hood, which needs
+      # to resolve workspace deps — so the upstream rust-oxide checkout is
+      # required even for a format-only job.
       - name: Checkout rust-oxide-lib
         uses: actions/checkout@v4
+        with:
+          path: workspace/rust-oxide-lib
+      - name: Checkout upstream rust-oxide (private)
+        uses: actions/checkout@v4
+        with:
+          repository: manjunani/rust-oxide
+          token: ${{ secrets.LIB_DEPS_PAT }}
+          path: workspace/rust_oxide
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
-      - name: cargo fmt
-        # `fmt` does not need upstream sources — it only parses local files.
+      - name: cargo fmt --check
+        working-directory: workspace/rust-oxide-lib
         run: cargo fmt --all -- --check
 
   clippy:

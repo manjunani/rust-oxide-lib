@@ -41,9 +41,7 @@ use oxide_browser_sh::kernel::DEFAULT_MODULE_ID as BROWSER_ID;
 use oxide_browser_sh::{BrowserModule, BrowserSession, MockBackend};
 use oxide_k::module::Module;
 use oxide_k::Kernel;
-use oxide_mcp_server::{
-    BusTool, McpServer, ToolDescriptor, ToolInputSchema, ToolRegistry,
-};
+use oxide_mcp_server::{BusTool, McpServer, ToolDescriptor, ToolInputSchema, ToolRegistry};
 use oxide_mirror::kernel::DEFAULT_MODULE_ID as MIRROR_ID;
 use oxide_mirror::{MirrorModule, MirrorStore, Syncer};
 use tracing::Level;
@@ -162,7 +160,9 @@ fn extract_descriptor() -> ToolDescriptor {
 fn mirror_query_descriptor() -> ToolDescriptor {
     ToolDescriptor {
         name: "mirror.query".into(),
-        description: "Run a read-only SQL query across the local data mirror (SELECT/WITH/PRAGMA only).".into(),
+        description:
+            "Run a read-only SQL query across the local data mirror (SELECT/WITH/PRAGMA only)."
+                .into(),
         input_schema: ToolInputSchema {
             kind: "object".into(),
             properties: serde_json::json!({
