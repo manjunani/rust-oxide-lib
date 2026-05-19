@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+  RUST_BACKTRACE: 1
+
+# ----------------------------------------------------------------------------
+# Path-deps to ../rust_oxide. CI checks out BOTH repos into the same parent
+# directory so Cargo can resolve the workspace deps.
+#
+# Because manjunani/rust-oxide is PRIVATE, cloning it from this repo's
+# Actions runner requires an auth token that scopes to the upstream repo.
+# Two options:
+#
+#   1. Set a fine-grained PAT named LIB_DEPS_PAT in repo settings with
+#      `Contents: read` for manjunani/rust-oxide. Recommended.
+#
+#   2. Once rust-oxide is published to crates.io, switch Cargo.toml deps
+#      from `path = "../rust_oxide/crates/..."` to `version = "0.1"` and
+#      delete the "checkout upstream" step below.
+# ----------------------------------------------------------------------------
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: build + test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout rust-oxide-lib
+        uses: actions/checkout@v4
+        with:
+          path: workspace/rust-oxide-lib
+
+      - name: Checkout upstream rust-oxide (private)
+        uses: actions/checkout@v4
+        with:
+          repository: manjunani/rust-oxide
+          token: ${{ secrets.LIB_DEPS_PAT }}
+          path: workspace/rust_oxide
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: workspace/rust-oxide-lib
+
+      - name: cargo build (all examples)
+        working-directory: workspace/rust-oxide-lib
+        run: cargo build --workspace --all-targets
+
+      - name: cargo test (all examples)
+        working-directory: workspace/rust-oxide-lib
+        run: cargo test --workspace --no-fail-fast
+
+      - name: cargo run -p hello-agent (smoke)
+        working-directory: workspace/rust-oxide-lib
+        run: cargo run -p hello-agent
+
+      - name: cargo run -p news-agent (smoke)
+        working-directory: workspace/rust-oxide-lib
+        run: cargo run -p news-agent
+
+  fmt:
+    name: cargo fmt --check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout rust-oxide-lib
+        uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: cargo fmt
+        # `fmt` does not need upstream sources — it only parses local files.
+        run: cargo fmt --all -- --check
+
+  clippy:
+    name: cargo clippy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout rust-oxide-lib
+        uses: actions/checkout@v4
+        with:
+          path: workspace/rust-oxide-lib
+      - name: Checkout upstream rust-oxide (private)
+        uses: actions/checkout@v4
+        with:
+          repository: manjunani/rust-oxide
+          token: ${{ secrets.LIB_DEPS_PAT }}
+          path: workspace/rust_oxide
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: workspace/rust-oxide-lib
+      - name: cargo clippy
+        working-directory: workspace/rust-oxide-lib
+        run: cargo clippy --workspace --all-targets -- -D warnings

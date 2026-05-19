@@ -16,6 +16,21 @@ If your layout differs, edit the `workspace.dependencies` block in `Cargo.toml` 
 
 Rust toolchain: **stable ≥ 1.85** (pinned via `rust-toolchain.toml`).
 
+### CI prerequisite — `LIB_DEPS_PAT` secret
+
+The CI workflow (`.github/workflows/ci.yml`) checks out `manjunani/rust-oxide` as a sibling at build time. Because the upstream repo is private, the runner needs a token. Create a **fine-grained personal access token** with:
+
+- **Repository access:** `manjunani/rust-oxide` (single-repo scope)
+- **Repository permissions:** `Contents: Read`
+
+Then save it as a repository secret named `LIB_DEPS_PAT`:
+
+```bash
+gh secret set LIB_DEPS_PAT --repo manjunani/rust-oxide-lib < /path/to/token
+```
+
+Once `rust-oxide` is published to crates.io, replace every `path = "../rust_oxide/crates/..."` in `Cargo.toml` with `version = "0.1"` and delete the upstream-checkout step — CI will no longer need the PAT.
+
 ## Samples
 
 | Sample | Lines | What it teaches |
