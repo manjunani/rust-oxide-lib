@@ -13,7 +13,7 @@
 //! Run with: `cargo run -p hello-agent`.
 
 use async_trait::async_trait;
-use oxide_k::bus::{Command, Event, Message, MessageBus};
+use oxide_k::bus::{Capability, Command, Event, Message, MessageBus};
 use oxide_k::module::{Module, ModuleKind, ModuleMetadata};
 use oxide_k::{Kernel, Result};
 use tokio::sync::Mutex;
@@ -98,8 +98,10 @@ async fn main() -> anyhow::Result<()> {
     kernel.modules().init("greeter").await?;
     kernel.modules().start("greeter").await?;
 
+    // The kernel bus is guarded: get a bus for `main` that may send pings.
     info!("sending Ping from main…");
-    kernel.bus().send_command("main", Command::Ping).await?;
+    let main_bus = kernel.client_bus("main", [Capability::new("@ping")]).await;
+    main_bus.send_command("main", Command::Ping).await?;
 
     // Drain a handful of envelopes so we can see the round trip.
     for _ in 0..5 {
