@@ -1,4 +1,4 @@
-# Rust Oxide Lib — Sample Agents
+# Ferroagent Sample Agents
 
 This repository ships **runnable example agents** built on top of the [`rust-oxide`](https://github.com/manjunani/rust-oxide) SDK. Read them in order to see how the nine `oxide-*` crates compose into real programs.
 
@@ -47,7 +47,7 @@ cargo run --release -p mcp-launcher
 echo '{"jsonrpc":"2.0","method":"tools/list","id":1}' | ./target/release/mcp-launcher
 ```
 
-## Reading order if you are evaluating Rust Oxide
+## Reading order if you are evaluating Ferroagent
 
 1. **Start with `hello-agent`.** It is one file. You will see exactly how the kernel bus moves messages.
 2. **Run `news-agent`.** You will see a complete agent loop produce a structured report. Read its source top-to-bottom — each section is commented with which `oxide-*` crate is doing the work.
@@ -90,7 +90,7 @@ swap MockBackend → ChromiumBackend and MockLlmClient → OpenAiClient
 to point this exact same code at the live web.
 ```
 
-That report is the value proposition of Rust Oxide expressed in one stdout dump:
+That report is the value proposition of Ferroagent expressed in one stdout dump:
 - A real agent loop you can extend.
 - Every action explained and audited.
 - Zero infrastructure to stand up before you can iterate.
