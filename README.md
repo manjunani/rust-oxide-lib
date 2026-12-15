@@ -8,28 +8,22 @@ This workspace uses **path dependencies** to a sibling checkout of `rust-oxide`.
 
 ```
 <parent>/
-├── rust-oxide/             ← the upstream SDK (private)
-└── rust-oxide-lib/         ← this repo (private)
+├── rust-oxide/             ← the upstream SDK
+└── rust-oxide-lib/         ← this repo
 ```
 
 If your layout differs, edit the `workspace.dependencies` block in `Cargo.toml` to point at your local `rust-oxide` clone (or switch to `git = "https://..."` entries with a deploy key).
 
 Rust toolchain: **stable ≥ 1.85** (pinned via `rust-toolchain.toml`).
 
-### CI prerequisite — `LIB_DEPS_PAT` secret
-
-The CI workflow (`.github/workflows/ci.yml`) checks out `manjunani/rust-oxide` as a sibling at build time. Because the upstream repo is private, the runner needs a token. Create a **fine-grained personal access token** with:
-
-- **Repository access:** `manjunani/rust-oxide` (single-repo scope)
-- **Repository permissions:** `Contents: Read`
-
-Then save it as a repository secret named `LIB_DEPS_PAT`:
+Clone both repositories into the same parent folder:
 
 ```bash
-gh secret set LIB_DEPS_PAT --repo manjunani/rust-oxide-lib < /path/to/token
+git clone https://github.com/manjunani/rust-oxide
+git clone https://github.com/manjunani/rust-oxide-lib
 ```
 
-Once `rust-oxide` is published to crates.io, replace every `path = "../rust_oxide/crates/..."` in `Cargo.toml` with `version = "0.1"` and delete the upstream-checkout step — CI will no longer need the PAT.
+The samples use path dependencies on purpose: they track `rust-oxide`'s `main` branch, which has changes not yet released on crates.io. CI checks out both public repositories the same way and needs no token.
 
 ## Samples
 

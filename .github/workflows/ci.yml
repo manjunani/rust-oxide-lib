@@ -12,19 +12,11 @@ env:
   RUST_BACKTRACE: 1
 
 # ----------------------------------------------------------------------------
-# Path-deps to ../rust_oxide. CI checks out BOTH repos into the same parent
-# directory so Cargo can resolve the workspace deps.
-#
-# Because manjunani/rust-oxide is PRIVATE, cloning it from this repo's
-# Actions runner requires an auth token that scopes to the upstream repo.
-# Two options:
-#
-#   1. Set a fine-grained PAT named LIB_DEPS_PAT in repo settings with
-#      `Contents: read` for manjunani/rust-oxide. Recommended.
-#
-#   2. Once rust-oxide is published to crates.io, switch Cargo.toml deps
-#      from `path = "../rust_oxide/crates/..."` to `version = "0.1"` and
-#      delete the "checkout upstream" step below.
+# Path-deps to ../rust-oxide. CI checks out BOTH repos into the same parent
+# directory so Cargo can resolve the workspace deps. manjunani/rust-oxide is
+# public, so the checkout needs no extra token. The samples track the
+# upstream main branch rather than the crates.io release, because main has
+# changes that are not published yet.
 # ----------------------------------------------------------------------------
 
 permissions:
@@ -44,12 +36,11 @@ jobs:
         with:
           path: workspace/rust-oxide-lib
 
-      - name: Checkout upstream rust-oxide (private)
+      - name: Checkout upstream rust-oxide
         uses: actions/checkout@v4
         with:
           repository: manjunani/rust-oxide
-          token: ${{ secrets.LIB_DEPS_PAT }}
-          path: workspace/rust_oxide
+          path: workspace/rust-oxide
 
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -83,12 +74,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: workspace/rust-oxide-lib
-      - name: Checkout upstream rust-oxide (private)
+      - name: Checkout upstream rust-oxide
         uses: actions/checkout@v4
         with:
           repository: manjunani/rust-oxide
-          token: ${{ secrets.LIB_DEPS_PAT }}
-          path: workspace/rust_oxide
+          path: workspace/rust-oxide
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
@@ -104,12 +94,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: workspace/rust-oxide-lib
-      - name: Checkout upstream rust-oxide (private)
+      - name: Checkout upstream rust-oxide
         uses: actions/checkout@v4
         with:
           repository: manjunani/rust-oxide
-          token: ${{ secrets.LIB_DEPS_PAT }}
-          path: workspace/rust_oxide
+          path: workspace/rust-oxide
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
