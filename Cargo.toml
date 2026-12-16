@@ -20,18 +20,18 @@ repository = "https://github.com/manjunani/rust-oxide-lib"
 #   ├── rust-oxide/           ← the main crates live here
 #   └── rust-oxide-lib/       ← this repo
 #
-# Once the upstream crates are published to crates.io, switch each entry
-# from `path = "..."` to `version = "0.1"`.
+# The upstream crates are on crates.io, but these path deps track the
+# upstream main branch, which has changes not yet released.
 [workspace.dependencies]
-oxide-k                = { path = "../rust_oxide/crates/oxide-k" }
-oxide-compress         = { path = "../rust_oxide/crates/oxide-compress" }
-oxide-gen              = { path = "../rust_oxide/crates/oxide-gen" }
-oxide-browser-sh       = { path = "../rust_oxide/crates/oxide-browser-sh" }
-oxide-mirror           = { path = "../rust_oxide/crates/oxide-mirror" }
-oxide-llm-orchestrator = { path = "../rust_oxide/crates/oxide-llm-orchestrator" }
-oxide-mcp-server       = { path = "../rust_oxide/crates/oxide-mcp-server" }
-oxide-graph            = { path = "../rust_oxide/crates/oxide-graph" }
-oxide-mesh             = { path = "../rust_oxide/crates/oxide-mesh" }
+oxide-k                = { path = "../rust-oxide/crates/oxide-k" }
+oxide-compress         = { path = "../rust-oxide/crates/oxide-compress" }
+oxide-gen              = { path = "../rust-oxide/crates/oxide-gen" }
+oxide-browser-sh       = { path = "../rust-oxide/crates/oxide-browser-sh" }
+oxide-mirror           = { path = "../rust-oxide/crates/oxide-mirror" }
+oxide-llm-orchestrator = { path = "../rust-oxide/crates/oxide-llm-orchestrator" }
+oxide-mcp-server       = { path = "../rust-oxide/crates/oxide-mcp-server" }
+oxide-graph            = { path = "../rust-oxide/crates/oxide-graph" }
+oxide-mesh             = { path = "../rust-oxide/crates/oxide-mesh" }
 
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
